@@ -1,0 +1,126 @@
+/* Additional layout and control refinements. */
+.nav-item { text-decoration: none; display: flex; align-items: center; gap: 12px; }
+.sidebar-bottom a { display: block; color: #ffffffb8; text-decoration: none; padding: 12px 15px; font-size: 13px; }
+.sidebar-bottom a:hover { color: #fff; }
+.notice { background: #e8f5ee; color: #166534; border: 1px solid #bbebd0; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; }
+.notice.error { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+.setup-page { min-height: 100vh; display: grid; place-items: center; padding: 25px; }
+.setup-page .panel { max-width: 600px; width: 100%; padding: 35px; }
+.setup-page .primary-btn { text-decoration: none; display: inline-block; }
+.close-menu { display: none; }
+.programme-card form { margin-top: 12px; }
+.data-table small { display: block; margin-top: 5px; }
+.form-grid .field input, .form-grid .field select, .form-grid .field textarea { width: 100%; }
+.hero a { display: inline-block; background: #fff; color: #075985; text-decoration: none; padding: 12px 18px; border-radius: 9px; font-weight: 700; margin-top: 14px; }
+.inline-form { display: flex; gap: 8px; align-items: center; }
+.inline-form .search-input { min-width: 110px; padding: 8px; }
+.sidebar-user-name { display: block; max-width: 100%; overflow-wrap: anywhere; word-break: normal; line-height: 1.35; }
+.userbox > div:last-child { min-width: 0; flex: 1; }
+.welcome-name { overflow-wrap: anywhere; }
+.full-width-btn { width: 100%; margin-top: 15px; }
+.result-panel { grid-column: 1 / -1; }
+.condition-detail { align-items: flex-start; gap: 12px; }
+.condition-detail > div { display: grid; gap: 4px; }
+.condition-detail small { color: #64748b; line-height: 1.5; }
+.check-good { background: #dcfce7; color: #166534; }
+.check-bad { background: #fee2e2; color: #b91c1c; }
+.check-wait { background: #fef3c7; color: #92400e; }
+.application-list { display: grid; gap: 18px; }
+.application-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.application-card-heading h3 { margin: 4px 0 7px; overflow-wrap: anywhere; }
+.application-proof-row, .proof-links { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid #e8edf2; border-bottom: 1px solid #e8edf2; margin: 14px 0; font-size: 13px; }
+.request-summary { background: #f5f8fb; border-radius: 10px; padding: 14px; margin: 14px 0; font-size: 13px; }
+.request-summary p { margin: 7px 0; }
+.review-note { border-top: 1px solid #dce5ed; padding-top: 9px; }
+.request-details { border-top: 1px solid #e8edf2; padding-top: 14px; margin-top: 14px; }
+.request-details summary { cursor: pointer; color: #075985; font-weight: 700; padding: 8px 0; }
+.request-form { margin-top: 14px; }
+.field-wide { grid-column: 1 / -1; }
+.field textarea { min-height: 84px; padding: 11px 13px; border: 1px solid #d8e0e8; border-radius: 8px; font: inherit; resize: vertical; }
+.file-input { display: block; width: 100%; padding: 10px; border: 1px solid #d8e0e8; border-radius: 8px; background: #fff; margin-top: 7px; }
+.withdraw-form { margin-top: 12px; }
+.text-button { border: 0; background: transparent; color: #b45309; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 7px 0; }
+.empty-state { padding: 24px; color: #64748b; }
+.admin-review-card { padding: 22px; }
+.admin-review-form { border-top: 1px solid #e8edf2; padding-top: 16px; }
+.field-readonly { min-height: 42px; padding: 11px 12px; background: #f5f8fb; border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; }
+.agency-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.small-action { padding: 9px 13px; font-size: 12px; }
+.resolve-request { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #475569; margin-right: auto; }
+.resolve-request input { width: auto; }
+.admin-application-list .small-note { margin-top: 12px; }
+.analytics-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.analytics-grid { align-items: start; }
+.bar-row { margin: 16px 0; }
+.bar-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 13px; }
+.bar-track { height: 9px; background: #edf2f7; border-radius: 99px; overflow: hidden; }
+.bar-track span { display: block; height: 100%; min-width: 2px; background: #2996c8; border-radius: inherit; }
+.analytics-footer { margin-top: 18px; }
+.report-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+.report-disclaimer { margin-top: 24px; }
+.primary-btn, .secondary-btn, .light-btn, .outline-btn, .filter, button { transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 1000px) { .analytics-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+    .sidebar { transform: translateX(-100%); z-index: 20; transition: transform .2s; }
+    .sidebar.open { transform: translateX(0); }
+    .overlay.show { display: block; position: fixed; inset: 0; background: #0007; z-index: 15; }
+    .close-menu { display: block; }
+    .main-area { margin-left: 0; }
+    .mobile-menu { display: block; }
+}
+@media (max-width: 600px) {
+    .application-card-heading { flex-direction: column; }
+    .analytics-stats { grid-template-columns: 1fr 1fr; }
+    .agency-actions { align-items: stretch; }
+    .agency-actions > * { flex: 1 1 auto; text-align: center; }
+    .resolve-request { flex-basis: 100%; }
+    .field-wide { grid-column: 1; }
+}
+
+.topbar-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.banner-symbol { font-size: 48px; color: #38a4d8; }
+.primary-btn, .secondary-btn, .outline-btn, .light-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+.primary-btn { border: 0; }
+.outline-btn { text-align: center; }
+.small-action { width: auto; }
+
+
+/* Application status graphs and all-programme eligibility results */
+.chart-filter-form { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin:16px 0 22px; }
+.chart-filter-form .field-label { display:block; width:100%; margin-bottom:-6px; }
+.chart-filter-form select { min-width:220px; max-width:100%; }
+.status-graph { display:grid; gap:18px; margin:18px 0; }
+.status-graph-heading { display:flex; justify-content:space-between; gap:12px; margin-bottom:7px; }
+.status-graph-track { height:13px; width:100%; background:#edf1f5; border-radius:20px; overflow:hidden; }
+.status-graph-track span { display:block; height:100%; border-radius:20px; min-width:0; }
+.graph-approved { background:#28a36a; }
+.graph-pending { background:#e6a23c; }
+.graph-rejected { background:#dc6262; }
+.status-graph-item small { display:block; margin-top:5px; color:#778395; }
+.approval-rate { display:flex; justify-content:space-between; align-items:center; padding:15px 17px; margin:18px 0 10px; border-radius:10px; background:#f3f7f9; }
+.approval-rate strong { font-size:25px; color:#24845b; }
+.eligibility-results { display:grid; gap:16px; margin-top:18px; }
+.eligibility-result-top { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap; }
+.eligibility-result-top h3 { margin:10px 0 3px; }
+.eligibility-status { display:inline-block; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:700; }
+.status-eligible { background:#e5f5ec; color:#24734c; }
+.status-not-eligible { background:#fdecec; color:#a33e3e; }
+.status-incomplete, .status-unavailable { background:#fff3dc; color:#8b641e; }
+.eligibility-details { margin:12px 0; }
+.eligibility-details summary, .admin-programme-card details summary { cursor:pointer; font-weight:600; color:#38546a; padding:8px 0; }
+.eligibility-details .condition { margin-top:10px; }
+.eligibility-result-card .panel-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.admin-programme-card { margin-top:14px; }
+.admin-programme-card details { border-top:1px solid #e8edf1; margin-top:12px; padding-top:8px; }
+.edit-programme-form { margin-top:12px; }
+.programme-remove-form { margin-top:12px; }
+.analytics-filter-panel { margin-bottom:18px; }
+@media (max-width:700px) {
+    .chart-filter-form { align-items:stretch; }
+    .chart-filter-form select { width:100%; min-width:0; }
+    .eligibility-result-top { display:block; }
+    .eligibility-status { margin-top:8px; }
+}
+
