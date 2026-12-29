@@ -45,7 +45,9 @@ foreach ($requiredColumns as $columnName => $definition) {
 }
 
 if ($missingColumns) {
-    $conn->query('ALTER TABLE applications ' . implode(', ', $missingColumns));
+    if (!$conn->query('ALTER TABLE applications ' . implode(', ', $missingColumns))) {
+        die('Database update failed: ' . $conn->error);
+    }
 }
 
 function e($value)
