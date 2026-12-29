@@ -77,6 +77,25 @@ $statement = $conn->prepare('SELECT a.*, p.name, p.deadline FROM applications a 
 $statement->bind_param('i', $userId);
 $statement->execute();
 $applications = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+$historyStatement = $conn->prepare(
+    'SELECT h.*, u.full_name AS admin_name
+     FROM application_status_history h
+     JOIN users u ON h.changed_by = u.id
+     JOIN applications a ON h.application_id = a.id
+     WHERE a.user_id = ?
+     ORDER BY h.changed_at DESC'
+);
+
+$historyStatement->bind_param('i', $userId);
+$historyStatement->execute();
+
+$historyRows = $historyStatement->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$applicationHistory = [];
+
+foreach ($historyRows as $history) {
+    $applicationHistory[$history['application_id']][] = $history;
+}
 
 require_once 'php/header.php';
 ?>
@@ -127,6 +146,34 @@ require_once 'php/header.php';
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
+
+            <?php if (!empty($applicationHistory[$application['id']])): ?>
+    <details class="status-history">
+        <summary>View application status history</summary>
+
+        <?php foreach ($applicationHistory[$application['id']] as $history): ?>
+            <div class="history-item">
+                <strong>
+                    <?= e($history['old_status'] ?? 'New application') ?>
+                    →
+                    <?= e($history['new_status']) ?>
+                </strong>
+
+                <p>
+                    Updated by: <?= e($history['admin_name']) ?>
+                </p>
+
+                <small>
+                    <?= date('d M Y, h:i A', strtotime($history['changed_at'])) ?>
+                </small>
+
+                <?php if (!empty($history['note'])): ?>
+                    <p><?= e($history['note']) ?></p>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    </details>
+<?php endif; ?>
 
             <?php if ($application['status'] !== 'Withdrawn' && $application['request_review_status'] !== 'Requested'): ?>
                 <details class="request-details">
