@@ -52,3 +52,29 @@ CREATE TABLE IF NOT EXISTS eligibility_rules (
     label VARCHAR(150) NOT NULL,
     FOREIGN KEY (programme_id) REFERENCES programmes(id)
 );
+
+CREATE TABLE IF NOT EXISTS application_status_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    application_id INT NOT NULL,
+    old_status VARCHAR(20),
+    new_status VARCHAR(20) NOT NULL,
+    changed_by INT NOT NULL,
+    note TEXT NULL,
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (application_id) REFERENCES applications(id),
+    FOREIGN KEY (changed_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS agency_verifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    application_id INT NOT NULL,
+    contact_name VARCHAR(150),
+    contact_email VARCHAR(150),
+    contact_phone VARCHAR(50),
+    verification_status VARCHAR(40) NOT NULL,
+    verification_notes TEXT,
+    verified_by INT NOT NULL,
+    contacted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (application_id) REFERENCES applications(id),
+    FOREIGN KEY (verified_by) REFERENCES users(id)
+);
