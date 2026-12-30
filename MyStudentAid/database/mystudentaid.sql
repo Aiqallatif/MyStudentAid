@@ -1,9 +1,3 @@
-CREATE DATABASE IF NOT EXISTS mystudentaid
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE mystudentaid;
-
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     student_id VARCHAR(30) UNIQUE,
@@ -51,4 +45,39 @@ CREATE TABLE IF NOT EXISTS eligibility_rules (
     rule_value VARCHAR(100) NOT NULL,
     label VARCHAR(150) NOT NULL,
     FOREIGN KEY (programme_id) REFERENCES programmes(id)
+);
+
+-- Inbox messages from admin to students
+CREATE TABLE IF NOT EXISTS messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT NOT NULL,
+    recipient_id INT NOT NULL,
+    subject VARCHAR(150) NOT NULL,
+    body TEXT NOT NULL,
+    is_read TINYINT NOT NULL DEFAULT 0,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id) REFERENCES users(id),
+    FOREIGN KEY (recipient_id) REFERENCES users(id)
+);
+
+-- Archived programmes
+CREATE TABLE IF NOT EXISTS programme_archive (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    programme_id INT NOT NULL,
+    archived_by INT NULL,
+    reason VARCHAR(255) NULL,
+    applications_at_archive INT NOT NULL DEFAULT 0,
+    archived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    restored_at DATETIME NULL,
+    FOREIGN KEY (programme_id) REFERENCES programmes(id),
+    FOREIGN KEY (archived_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS activity_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    action VARCHAR(60) NOT NULL,
+    details VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
 );
