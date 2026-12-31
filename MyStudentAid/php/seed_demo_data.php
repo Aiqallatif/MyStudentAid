@@ -25,9 +25,34 @@ $students = [
     ['B022310165','Ravi A/L Kumar','ravi.kumar@demo.mystudentaid.local','Bachelor of Technology Management',4,5400,3.05,'Johor']
 ];
 
-$userInsert = $conn->prepare("INSERT INTO users (student_id, full_name, email, password_hash, role, programme_of_study, year_of_study, household_income, cgpa, state, is_active) VALUES (?, ?, ?, ?, 'student', ?, ?, ?, ?, ?, 1) ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), programme_of_study=VALUES(programme_of_study), year_of_study=VALUES(year_of_study), household_income=VALUES(household_income), cgpa=VALUES(cgpa), state=VALUES(state), is_active=1");
+$userInsert = $conn->prepare("INSERT INTO users
+    (student_id, full_name, email, password_hash, role,
+    programme_of_study, year_of_study, household_income,
+    cgpa, state, is_active)
+    VALUES (?, ?, ?, ?, 'student', ?, ?, ?, ?, ?, 1)
+    ON DUPLICATE KEY UPDATE
+    full_name=VALUES(full_name),
+    programme_of_study=VALUES(programme_of_study),
+    year_of_study=VALUES(year_of_study),
+    household_income=VALUES(household_income),
+    cgpa=VALUES(cgpa),
+    state=VALUES(state),
+    is_active=1");
+
 foreach ($students as $s) {
-    $userInsert->bind_param('sssssidds', $s[0], $s[1], $s[2], $demoPassword, $s[3], $s[4], $s[5], $s[6], $s[7]);
+    $userInsert->bind_param(
+        'sssssidds',
+        $s[0],
+        $s[1],
+        $s[2],
+        $demoPassword,
+        $s[3],
+        $s[4],
+        $s[5],
+        $s[6],
+        $s[7]
+    );
+
     $userInsert->execute();
 }
 
@@ -43,68 +68,258 @@ $programmes = [
     ['[DEMO] Student Device Support','MyStudentAid Demo Dataset','University Aid','Up to RM1,200','For students who need a device for learning and meet the sample income limit.','2027-11-30'],
     ['[DEMO] Final-Year Project Fund','MyStudentAid Demo Dataset','University Aid','Up to RM1,000','For final-year students with a minimum sample CGPA.','2027-03-31']
 ];
-$programmeInsert = $conn->prepare('INSERT INTO programmes (name, provider, category, amount_text, eligibility_text, deadline, is_active) SELECT ?, ?, ?, ?, ?, ?, 1 WHERE NOT EXISTS (SELECT 1 FROM programmes WHERE name = ?)');
+
+$programmeInsert = $conn->prepare(
+    'INSERT INTO programmes
+    (name, provider, category, amount_text, eligibility_text, deadline, is_active)
+    SELECT ?, ?, ?, ?, ?, ?, 1
+    WHERE NOT EXISTS (
+        SELECT 1 FROM programmes WHERE name = ?
+    )'
+);
+
 foreach ($programmes as $p) {
-    $programmeInsert->bind_param('sssssss', $p[0], $p[1], $p[2], $p[3], $p[4], $p[5], $p[0]);
+    $programmeInsert->bind_param(
+        'sssssss',
+        $p[0],
+        $p[1],
+        $p[2],
+        $p[3],
+        $p[4],
+        $p[5],
+        $p[0]
+    );
+
     $programmeInsert->execute();
 }
 
 $ruleMap = [
-    '[DEMO] UTeM Student Emergency Assistance' => [ ['MAX_INCOME','5000','Household income must be RM5,000 or below'] ],
-    '[DEMO] Melaka Higher Education Support' => [ ['STATE','Melaka','Must be a resident of Melaka'], ['MAX_INCOME','6000','Household income must be RM6,000 or below'] ],
-    '[DEMO] Academic Excellence Award' => [ ['MIN_CGPA','3.50','Minimum CGPA of 3.50'], ['MAX_INCOME','8000','Household income must be RM8,000 or below'] ],
-    '[DEMO] B40 Student Learning Grant' => [ ['MAX_INCOME','4850','Household income must be RM4,850 or below'] ],
-    '[DEMO] STEM Equipment Assistance' => [ ['MIN_CGPA','3.00','Minimum CGPA of 3.00'] ],
-    '[DEMO] Student Welfare Zakat Support' => [ ['MAX_INCOME','4000','Household income must be RM4,000 or below (sample screening only)'] ],
-    '[DEMO] First-Year Starter Grant' => [ ['MAX_INCOME','5000','Household income must be RM5,000 or below'] ],
-    '[DEMO] Women in Technology Scholarship' => [ ['MIN_CGPA','3.30','Minimum CGPA of 3.30'] ],
-    '[DEMO] Student Device Support' => [ ['MAX_INCOME','5500','Household income must be RM5,500 or below'] ],
-    '[DEMO] Final-Year Project Fund' => [ ['MIN_CGPA','3.00','Minimum CGPA of 3.00'] ]
+    '[DEMO] UTeM Student Emergency Assistance' => [
+        ['MAX_INCOME','5000','Household income must be RM5,000 or below']
+    ],
+    '[DEMO] Melaka Higher Education Support' => [
+        ['STATE','Melaka','Must be a resident of Melaka'],
+        ['MAX_INCOME','6000','Household income must be RM6,000 or below']
+    ],
+    '[DEMO] Academic Excellence Award' => [
+        ['MIN_CGPA','3.50','Minimum CGPA of 3.50'],
+        ['MAX_INCOME','8000','Household income must be RM8,000 or below']
+    ],
+    '[DEMO] B40 Student Learning Grant' => [
+        ['MAX_INCOME','4850','Household income must be RM4,850 or below']
+    ],
+    '[DEMO] STEM Equipment Assistance' => [
+        ['MIN_CGPA','3.00','Minimum CGPA of 3.00']
+    ],
+    '[DEMO] Student Welfare Zakat Support' => [
+        ['MAX_INCOME','4000','Household income must be RM4,000 or below (sample screening only)']
+    ],
+    '[DEMO] First-Year Starter Grant' => [
+        ['MAX_INCOME','5000','Household income must be RM5,000 or below']
+    ],
+    '[DEMO] Women in Technology Scholarship' => [
+        ['MIN_CGPA','3.30','Minimum CGPA of 3.30']
+    ],
+    '[DEMO] Student Device Support' => [
+        ['MAX_INCOME','5500','Household income must be RM5,500 or below']
+    ],
+    '[DEMO] Final-Year Project Fund' => [
+        ['MIN_CGPA','3.00','Minimum CGPA of 3.00']
+    ]
 ];
-$ruleInsert = $conn->prepare('INSERT INTO eligibility_rules (programme_id, rule_type, rule_value, label) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM eligibility_rules WHERE programme_id = ? AND rule_type = ? AND rule_value = ? AND label = ?)');
+
+$ruleInsert = $conn->prepare(
+    'INSERT INTO eligibility_rules
+    (programme_id, rule_type, rule_value, label)
+    SELECT ?, ?, ?, ?
+    WHERE NOT EXISTS (
+        SELECT 1 FROM eligibility_rules
+        WHERE programme_id = ?
+        AND rule_type = ?
+        AND rule_value = ?
+        AND label = ?
+    )'
+);
+
 foreach ($ruleMap as $programmeName => $rules) {
-    $findProgramme = $conn->prepare('SELECT id FROM programmes WHERE name = ? LIMIT 1');
+    $findProgramme = $conn->prepare(
+        'SELECT id FROM programmes WHERE name = ? LIMIT 1'
+    );
+
     $findProgramme->bind_param('s', $programmeName);
     $findProgramme->execute();
+
     $programmeRow = $findProgramme->get_result()->fetch_assoc();
-    if (!$programmeRow) continue;
+
+    if (!$programmeRow) {
+        continue;
+    }
+
     $programmeId = (int)$programmeRow['id'];
+
     foreach ($rules as $rule) {
-        $ruleInsert->bind_param('isssisss', $programmeId, $rule[0], $rule[1], $rule[2], $programmeId, $rule[0], $rule[1], $rule[2]);
+        $ruleInsert->bind_param(
+            'isssisss',
+            $programmeId,
+            $rule[0],
+            $rule[1],
+            $rule[2],
+            $programmeId,
+            $rule[0],
+            $rule[1],
+            $rule[2]
+        );
+
         $ruleInsert->execute();
     }
 }
 
-// Generate varied historical application outcomes for charts and admin tables.
+// Generate historical application outcomes for charts and admin tables.
 $applicationPlan = [
-    [0,0,'Approved'],[0,2,'Pending'],[0,3,'Approved'],[1,2,'Approved'],[1,4,'Pending'],
-    [2,0,'Rejected'],[2,5,'Pending'],[3,1,'Approved'],[3,6,'Pending'],[4,3,'Rejected'],
-    [4,8,'Pending'],[5,2,'Approved'],[5,7,'Pending'],[6,0,'Pending'],[6,4,'Approved'],
-    [7,1,'Rejected'],[7,6,'Pending'],[8,3,'Approved'],[8,5,'Pending'],[9,2,'Rejected'],
-    [9,8,'Pending'],[10,4,'Approved'],[10,9,'Pending'],[11,0,'Pending'],[11,5,'Approved'],
-    [12,7,'Approved'],[12,2,'Pending'],[13,1,'Approved'],[13,6,'Pending'],[14,3,'Rejected'],
-    [14,8,'Pending'],[15,4,'Approved'],[15,9,'Pending'],[16,0,'Pending'],[16,5,'Rejected'],
-    [17,2,'Approved'],[17,7,'Pending'],[18,1,'Pending'],[18,6,'Approved'],[19,3,'Pending'],
-    [19,8,'Rejected']
+    [0,0,'Approved'],[0,2,'Pending'],[0,3,'Approved'],
+    [1,2,'Approved'],[1,4,'Pending'],
+    [2,0,'Rejected'],[2,5,'Pending'],
+    [3,1,'Approved'],[3,6,'Pending'],
+    [4,3,'Rejected'],[4,8,'Pending'],
+    [5,2,'Approved'],[5,7,'Pending'],
+    [6,0,'Pending'],[6,4,'Approved'],
+    [7,1,'Rejected'],[7,6,'Pending'],
+    [8,3,'Approved'],[8,5,'Pending'],
+    [9,2,'Rejected'],[9,8,'Pending'],
+    [10,4,'Approved'],[10,9,'Pending'],
+    [11,0,'Pending'],[11,5,'Approved'],
+    [12,7,'Approved'],[12,2,'Pending'],
+    [13,1,'Approved'],[13,6,'Pending'],
+    [14,3,'Rejected'],[14,8,'Pending'],
+    [15,4,'Approved'],[15,9,'Pending'],
+    [16,0,'Pending'],[16,5,'Rejected'],
+    [17,2,'Approved'],[17,7,'Pending'],
+    [18,1,'Pending'],[18,6,'Approved'],
+    [19,3,'Pending'],[19,8,'Rejected']
 ];
-$appInsert = $conn->prepare("INSERT INTO applications (user_id, programme_id, status, submitted_at) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM applications WHERE user_id = ? AND programme_id = ?)");
+
+$appInsert = $conn->prepare(
+    "INSERT INTO applications
+    (user_id, programme_id, status, submitted_at)
+    SELECT ?, ?, ?, ?
+    WHERE NOT EXISTS (
+        SELECT 1 FROM applications
+        WHERE user_id = ? AND programme_id = ?
+    )"
+);
+
 foreach ($applicationPlan as $index => $entry) {
     [$studentIndex, $programmeIndex, $status] = $entry;
+
     $studentEmail = $students[$studentIndex][2];
     $programmeName = $programmes[$programmeIndex][0];
-    $findUser = $conn->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
+
+    $findUser = $conn->prepare(
+        'SELECT id FROM users WHERE email = ? LIMIT 1'
+    );
+
     $findUser->bind_param('s', $studentEmail);
     $findUser->execute();
+
     $userRow = $findUser->get_result()->fetch_assoc();
-    $findProgramme = $conn->prepare('SELECT id FROM programmes WHERE name = ? LIMIT 1');
+
+    $findProgramme = $conn->prepare(
+        'SELECT id FROM programmes WHERE name = ? LIMIT 1'
+    );
+
     $findProgramme->bind_param('s', $programmeName);
     $findProgramme->execute();
+
     $programmeRow = $findProgramme->get_result()->fetch_assoc();
-    if (!$userRow || !$programmeRow) continue;
+
+    if (!$userRow || !$programmeRow) {
+        continue;
+    }
+
     $userId = (int)$userRow['id'];
     $programmeId = (int)$programmeRow['id'];
-    $submittedAt = date('Y-m-d H:i:s', strtotime('-' . (8 + (($index * 7) % 150)) . ' days'));
-    $appInsert->bind_param('iissii', $userId, $programmeId, $status, $submittedAt, $userId, $programmeId);
+
+    $submittedAt = date(
+        'Y-m-d H:i:s',
+        strtotime('-' . (8 + (($index * 7) % 150)) . ' days')
+    );
+
+    $appInsert->bind_param(
+        'iissii',
+        $userId,
+        $programmeId,
+        $status,
+        $submittedAt,
+        $userId,
+        $programmeId
+    );
+
     $appInsert->execute();
+}
+
+// Estimated graduation rules for the four main sample programmes.
+$graduationRules = [
+    ['Bantuan Kewangan Asasi UTeM', '2027-06', 'Estimated graduation in Jun 2027 or later'],
+    ['Biasiswa Yayasan Melaka', '2027-12', 'Estimated graduation in Dec 2027 or later'],
+    ['Zakat Pendidikan MAIM', '2027-06', 'Estimated graduation in Jun 2027 or later'],
+    ['PTPTN WPP', '2029-09', 'Estimated graduation in Sep 2029 or later (new students)']
+];
+
+$graduationInsert = $conn->prepare(
+    "INSERT INTO eligibility_rules
+    (programme_id, rule_type, rule_value, label)
+    SELECT p.id, 'GRAD_AFTER', ?, ?
+    FROM programmes p
+    WHERE p.name = ?
+    AND NOT EXISTS (
+        SELECT 1 FROM eligibility_rules r
+        WHERE r.programme_id = p.id
+        AND r.rule_type = 'GRAD_AFTER'
+    )
+    LIMIT 1"
+);
+
+foreach ($graduationRules as $graduationRule) {
+    $graduationInsert->bind_param(
+        'sss',
+        $graduationRule[1],
+        $graduationRule[2],
+        $graduationRule[0]
+    );
+
+    $graduationInsert->execute();
+}
+
+// Sample estimated graduation for students who have none yet.
+$conn->query(
+    "UPDATE users
+    SET expected_graduation = STR_TO_DATE(
+        CONCAT(
+            YEAR(CURDATE()) + 1 + GREATEST(0, 4 - year_of_study),
+            '-06-01'
+        ),
+        '%Y-%m-%d'
+    )
+    WHERE role = 'student'
+    AND expected_graduation IS NULL
+    AND year_of_study IS NOT NULL"
+);
+
+// Sample capacity limits for the four main programmes.
+$capacities = [
+    'Bantuan Kewangan Asasi UTeM' => 10,
+    'Biasiswa Yayasan Melaka' => 8,
+    'Zakat Pendidikan MAIM' => 6,
+    'PTPTN WPP' => 12
+];
+
+$capacityUpdate = $conn->prepare(
+    'UPDATE programmes SET capacity = ?
+    WHERE name = ? AND capacity IS NULL'
+);
+
+foreach ($capacities as $programmeName => $capacity) {
+    $capacityUpdate->bind_param('is', $capacity, $programmeName);
+    $capacityUpdate->execute();
 }
 ?>
