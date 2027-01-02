@@ -9,7 +9,8 @@ $programmesCount = (int)$conn->query('SELECT COUNT(*) AS total FROM programmes W
 $applications = (int)$conn->query('SELECT COUNT(*) AS total FROM applications')->fetch_assoc()['total'];
 $pendingRequests = (int)$conn->query("SELECT COUNT(*) AS total FROM applications WHERE request_review_status = 'Requested'")->fetch_assoc()['total'];
 $recent = $conn->query('SELECT u.full_name, p.name, a.status FROM applications a JOIN users u ON u.id = a.user_id JOIN programmes p ON p.id = a.programme_id ORDER BY a.id DESC LIMIT 5');
-$activeProgrammes = $conn->query('SELECT * FROM programmes ORDER BY name')->fetch_all(MYSQLI_ASSOC);
+$activeProgrammes = $conn->query('SELECT * FROM programmes WHERE is_archived = 0 ORDER BY name')->fetch_all(MYSQLI_ASSOC);
+$programmeRows = get_programme_status_rows($conn);
 $selectedProgramme = isset($_GET['programme_id']) && $_GET['programme_id'] !== 'all' ? (int)$_GET['programme_id'] : 'all';
 $chartData = get_application_status_data($conn, null, $selectedProgramme);
 
@@ -25,7 +26,7 @@ require_once 'php/header.php';
     <?= stat_card('Status requests', $pendingRequests, 'Waiting for review', '!', 'amber') ?>
 </div>
 
-<div class="grid two-col dashboard-lower">
+<div class="grid graph-table-grid dashboard-lower">
     <section class="panel">
         <div class="section-title"><div><p class="eyebrow">Application outcomes</p><h3>Application status graph</h3></div></div>
         <form method="get" class="chart-filter-form">
@@ -41,16 +42,12 @@ require_once 'php/header.php';
     </section>
 
     <section class="panel">
-        <div class="section-title"><div><p class="eyebrow">Administration</p><h3>Quick actions</h3></div></div>
-        <p><a class="outline-btn" href="students.php">Manage students</a></p>
-        <p><a class="outline-btn" href="manageapplications.php">Manage applications</a></p>
-        <p><a class="outline-btn" href="adminprogrammes.php">Manage aid programmes</a></p>
-        <p><a class="outline-btn" href="rules.php">Manage eligibility rules</a></p>
-        <p><a class="outline-btn" href="analytics.php">View analytics and reports</a></p>
+        <div class="section-title"><div><p class="eyebrow">All programmes</p><h3>Approved and rejected table</h3></div><a class="text-link" href="analytics.php">Full report</a></div>
+        <?php render_programme_status_table($programmeRows, $selectedProgramme); ?>
     </section>
 </div>
 
-<section class="panel" style="margin-top:20px">
+<section class="panel" style="margin-top:12px">
     <p class="eyebrow">Recent applications</p><h3>Latest records</h3>
     <?php if (!$recent->num_rows): ?><p class="muted">No applications have been recorded.</p><?php endif; ?>
     <?php while ($application = $recent->fetch_assoc()): ?>
